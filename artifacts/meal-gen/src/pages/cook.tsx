@@ -158,7 +158,7 @@ export default function CookPage() {
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             onBlur={() => { if (inputValue.trim()) addIngredient(inputValue); }}
-            placeholder={ingredients.length === 0 ? "Type an ingredient and press Enter..." : "Add more..."}
+            placeholder={ingredients.length === 0 ? "Type an ingredient (e.g. alu, dahi, maasu)..." : "Add more..."}
             className="flex-1 min-w-[160px] bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
             data-testid="ingredient-text-input"
           />
@@ -168,27 +168,34 @@ export default function CookPage() {
 
       {/* Popular ingredients */}
       {popularIngredients.length > 0 && (
-        <div className="mb-6">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Quick add</p>
-          <div className="flex flex-wrap gap-2">
-            {popularIngredients.slice(0, 18).map((ing) => (
-              <button
-                key={ing}
-                onClick={() => { if (!ingredients.includes(ing)) setIngredients((prev) => [...prev, ing]); }}
-                disabled={ingredients.includes(ing)}
-                className={cn(
-                  "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all",
-                  ingredients.includes(ing)
-                    ? "bg-primary/10 border-primary/20 text-primary cursor-default"
-                    : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                )}
-                data-testid={`popular-ingredient-${ing}`}
-              >
-                {!ingredients.includes(ing) && <Plus className="w-3 h-3" />}
-                {ing}
-              </button>
-            ))}
-          </div>
+        <div className="mb-6 space-y-3">
+          {[
+            { label: "Common", items: popularIngredients.slice(0, 18) },
+            { label: "Nepali / Roman", items: popularIngredients.slice(18) },
+          ].map(({ label, items }) => (
+            <div key={label}>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{label}</p>
+              <div className="flex flex-wrap gap-2">
+                {items.map((ing) => (
+                  <button
+                    key={ing}
+                    onClick={() => { if (!ingredients.includes(ing)) setIngredients((prev) => [...prev, ing]); }}
+                    disabled={ingredients.includes(ing)}
+                    className={cn(
+                      "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all",
+                      ingredients.includes(ing)
+                        ? "bg-primary/10 border-primary/20 text-primary cursor-default"
+                        : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    )}
+                    data-testid={`popular-ingredient-${ing}`}
+                  >
+                    {!ingredients.includes(ing) && <Plus className="w-3 h-3" />}
+                    {ing}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 

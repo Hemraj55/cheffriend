@@ -11,10 +11,14 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 const router: IRouter = Router();
 
 const POPULAR_INGREDIENTS = [
-  "eggs", "rice", "tomato", "onion", "garlic", "chicken", "potato",
-  "spinach", "dal (lentils)", "cumin", "coriander", "ginger", "flour",
-  "milk", "butter", "pasta", "noodles", "soy sauce", "carrot", "beans",
-  "paneer", "mushrooms", "bell pepper", "tofu", "yogurt",
+  // common
+  "eggs", "rice", "tomato", "onion", "chicken", "potato",
+  "spinach", "flour", "milk", "butter", "pasta", "beans",
+  "paneer", "yogurt", "mushrooms", "carrot", "tofu", "noodles",
+  // nepali / roman english
+  "alu", "dahi", "dal", "maasu", "machha", "saag", "ghiu",
+  "bhat", "jeera", "lasun", "adhuwa", "methi", "timur", "jimbu",
+  "achar", "sukuti", "gundruk", "chhoyla", "sel roti", "chatamari",
 ];
 
 router.post("/recipes/generate", async (req, res): Promise<void> => {
@@ -33,7 +37,9 @@ router.post("/recipes/generate", async (req, res): Promise<void> => {
     nepali: "Create traditional Nepali/South Asian recipes or fusion recipes with Nepali flavors. Include dishes like dal bhat, momos, gundruk, sel roti variations, or curries with Nepali spices.",
   };
 
-  const prompt = `You are an expert chef. Generate exactly 3 unique and delicious recipes using primarily these ingredients: ${ingredients.join(", ")}.
+  const prompt = `You are an expert chef who understands both English and Nepali ingredient names written in Roman script. Some ingredients may be given in Nepali Roman script — for example: "alu" means potato, "dahi" means yogurt, "bhat" means cooked rice, "maasu" means meat, "machha" means fish, "saag" means leafy greens, "ghiu" means clarified butter (ghee), "jeera" means cumin, "lasun" means garlic, "adhuwa" means ginger, "methi" means fenugreek, "timur" means Sichuan pepper (Nepali pepper), "jimbu" means Himalayan herb, "achar" means pickle, "sukuti" means dried meat, "gundruk" means fermented dried greens, "chhoyla" means grilled/spiced meat, "sel roti" means Nepali ring bread, "chatamari" means Nepali rice crepe. Treat all such names correctly when creating recipes.
+
+Generate exactly 3 unique and delicious recipes using primarily these ingredients: ${ingredients.join(", ")}.
 
 Mode: ${mode} - ${modeInstructions[mode] || modeInstructions.normal}
 Servings: ${servings}

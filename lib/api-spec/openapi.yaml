@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: recipes
+    description: AI-powered recipe generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,124 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /recipes/generate:
+    post:
+      operationId: generateRecipes
+      tags: [recipes]
+      summary: Generate recipes from ingredients
+      description: Uses AI to generate recipes based on provided ingredients and mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRecipesBody"
+      responses:
+        "200":
+          description: Generated recipes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateRecipesResponse"
+        "400":
+          description: Bad request
+
+  /recipes/history:
+    get:
+      operationId: getRecipeHistory
+      tags: [recipes]
+      summary: Get recipe generation history
+      description: Returns recent recipe generation sessions
+      responses:
+        "200":
+          description: List of recent sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeSession"
+
+  /recipes/popular-ingredients:
+    get:
+      operationId: getPopularIngredients
+      tags: [recipes]
+      summary: Get popular ingredients
+      description: Returns a list of commonly used ingredients
+      responses:
+        "200":
+          description: Popular ingredients
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PopularIngredientsResponse"
+
+  /recipes/save:
+    post:
+      operationId: saveRecipe
+      tags: [recipes]
+      summary: Save a recipe
+      description: Save a generated recipe for later reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveRecipeBody"
+      responses:
+        "201":
+          description: Saved recipe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedRecipe"
+
+  /recipes/saved:
+    get:
+      operationId: getSavedRecipes
+      tags: [recipes]
+      summary: Get saved recipes
+      description: Returns all saved recipes
+      responses:
+        "200":
+          description: List of saved recipes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedRecipe"
+
+  /recipes/saved/{id}:
+    delete:
+      operationId: deleteSavedRecipe
+      tags: [recipes]
+      summary: Delete a saved recipe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /recipes/stats:
+    get:
+      operationId: getRecipeStats
+      tags: [recipes]
+      summary: Get usage stats
+      description: Returns aggregate stats for the app (total generations, popular modes, top ingredients)
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +154,177 @@ components:
       required:
         - status
 
+    CookingMode:
+      type: string
+      enum: [normal, budget, healthy, nepali]
+
+    GenerateRecipesBody:
+      type: object
+      properties:
+        ingredients:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        mode:
+          $ref: "#/components/schemas/CookingMode"
+        servings:
+          type: integer
+          minimum: 1
+          maximum: 10
+      required:
+        - ingredients
+        - mode
+
+    Recipe:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        ingredients:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            type: string
+        prepTime:
+          type: string
+        cookTime:
+          type: string
+        servings:
+          type: integer
+        calories:
+          type: integer
+        caloriesPerServing:
+          type: integer
+        difficulty:
+          type: string
+          enum: [Easy, Medium, Hard]
+        tags:
+          type: array
+          items:
+            type: string
+        estimatedCost:
+          type: ["string", "null"]
+      required:
+        - name
+        - description
+        - ingredients
+        - steps
+        - prepTime
+        - cookTime
+        - servings
+        - calories
+        - caloriesPerServing
+        - difficulty
+        - tags
+        - estimatedCost
+
+    GenerateRecipesResponse:
+      type: object
+      properties:
+        recipes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recipe"
+        sessionId:
+          type: integer
+      required:
+        - recipes
+        - sessionId
+
+    RecipeSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        ingredients:
+          type: array
+          items:
+            type: string
+        mode:
+          $ref: "#/components/schemas/CookingMode"
+        recipeCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - ingredients
+        - mode
+        - recipeCount
+        - createdAt
+
+    PopularIngredientsResponse:
+      type: object
+      properties:
+        ingredients:
+          type: array
+          items:
+            type: string
+      required:
+        - ingredients
+
+    SaveRecipeBody:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+        recipe:
+          $ref: "#/components/schemas/Recipe"
+        notes:
+          type: ["string", "null"]
+      required:
+        - sessionId
+        - recipe
+
+    SavedRecipe:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        recipeName:
+          type: string
+        recipeData:
+          $ref: "#/components/schemas/Recipe"
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - sessionId
+        - recipeName
+        - recipeData
+        - notes
+        - createdAt
+
+    RecipeStats:
+      type: object
+      properties:
+        totalGenerations:
+          type: integer
+        totalSaved:
+          type: integer
+        popularMode:
+          type: string
+        topIngredients:
+          type: array
+          items:
+            type: string
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeSession"
+      required:
+        - totalGenerations
+        - totalSaved
+        - popularMode
+        - topIngredients
+        - recentActivity

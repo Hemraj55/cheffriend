@@ -8,3 +8,90 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type CookingMode = (typeof CookingMode)[keyof typeof CookingMode];
+
+export const CookingMode = {
+  normal: "normal",
+  budget: "budget",
+  healthy: "healthy",
+  nepali: "nepali",
+} as const;
+
+export interface GenerateRecipesBody {
+  /** @minItems 1 */
+  ingredients: string[];
+  mode: CookingMode;
+  /**
+   * @minimum 1
+   * @maximum 10
+   */
+  servings?: number;
+}
+
+export type RecipeDifficulty =
+  (typeof RecipeDifficulty)[keyof typeof RecipeDifficulty];
+
+export const RecipeDifficulty = {
+  Easy: "Easy",
+  Medium: "Medium",
+  Hard: "Hard",
+} as const;
+
+export interface Recipe {
+  name: string;
+  description: string;
+  ingredients: string[];
+  steps: string[];
+  prepTime: string;
+  cookTime: string;
+  servings: number;
+  calories: number;
+  caloriesPerServing: number;
+  difficulty: RecipeDifficulty;
+  tags: string[];
+  /** @nullable */
+  estimatedCost: string | null;
+}
+
+export interface GenerateRecipesResponse {
+  recipes: Recipe[];
+  sessionId: number;
+}
+
+export interface RecipeSession {
+  id: number;
+  ingredients: string[];
+  mode: CookingMode;
+  recipeCount: number;
+  createdAt: string;
+}
+
+export interface PopularIngredientsResponse {
+  ingredients: string[];
+}
+
+export interface SaveRecipeBody {
+  sessionId: number;
+  recipe: Recipe;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface SavedRecipe {
+  id: number;
+  sessionId: number;
+  recipeName: string;
+  recipeData: Recipe;
+  /** @nullable */
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface RecipeStats {
+  totalGenerations: number;
+  totalSaved: number;
+  popularMode: string;
+  topIngredients: string[];
+  recentActivity: RecipeSession[];
+}

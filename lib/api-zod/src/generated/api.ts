@@ -14,3 +14,134 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Uses AI to generate recipes based on provided ingredients and mode
+ * @summary Generate recipes from ingredients
+ */
+
+export const generateRecipesBodyServingsMax = 10;
+
+export const GenerateRecipesBody = zod.object({
+  ingredients: zod.array(zod.string()).min(1),
+  mode: zod.enum(["normal", "budget", "healthy", "nepali"]),
+  servings: zod.number().min(1).max(generateRecipesBodyServingsMax).optional(),
+});
+
+export const GenerateRecipesResponse = zod.object({
+  recipes: zod.array(
+    zod.object({
+      name: zod.string(),
+      description: zod.string(),
+      ingredients: zod.array(zod.string()),
+      steps: zod.array(zod.string()),
+      prepTime: zod.string(),
+      cookTime: zod.string(),
+      servings: zod.number(),
+      calories: zod.number(),
+      caloriesPerServing: zod.number(),
+      difficulty: zod.enum(["Easy", "Medium", "Hard"]),
+      tags: zod.array(zod.string()),
+      estimatedCost: zod.string().nullable(),
+    }),
+  ),
+  sessionId: zod.number(),
+});
+
+/**
+ * Returns recent recipe generation sessions
+ * @summary Get recipe generation history
+ */
+export const GetRecipeHistoryResponseItem = zod.object({
+  id: zod.number(),
+  ingredients: zod.array(zod.string()),
+  mode: zod.enum(["normal", "budget", "healthy", "nepali"]),
+  recipeCount: zod.number(),
+  createdAt: zod.string(),
+});
+export const GetRecipeHistoryResponse = zod.array(GetRecipeHistoryResponseItem);
+
+/**
+ * Returns a list of commonly used ingredients
+ * @summary Get popular ingredients
+ */
+export const GetPopularIngredientsResponse = zod.object({
+  ingredients: zod.array(zod.string()),
+});
+
+/**
+ * Save a generated recipe for later reference
+ * @summary Save a recipe
+ */
+export const SaveRecipeBody = zod.object({
+  sessionId: zod.number(),
+  recipe: zod.object({
+    name: zod.string(),
+    description: zod.string(),
+    ingredients: zod.array(zod.string()),
+    steps: zod.array(zod.string()),
+    prepTime: zod.string(),
+    cookTime: zod.string(),
+    servings: zod.number(),
+    calories: zod.number(),
+    caloriesPerServing: zod.number(),
+    difficulty: zod.enum(["Easy", "Medium", "Hard"]),
+    tags: zod.array(zod.string()),
+    estimatedCost: zod.string().nullable(),
+  }),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * Returns all saved recipes
+ * @summary Get saved recipes
+ */
+export const GetSavedRecipesResponseItem = zod.object({
+  id: zod.number(),
+  sessionId: zod.number(),
+  recipeName: zod.string(),
+  recipeData: zod.object({
+    name: zod.string(),
+    description: zod.string(),
+    ingredients: zod.array(zod.string()),
+    steps: zod.array(zod.string()),
+    prepTime: zod.string(),
+    cookTime: zod.string(),
+    servings: zod.number(),
+    calories: zod.number(),
+    caloriesPerServing: zod.number(),
+    difficulty: zod.enum(["Easy", "Medium", "Hard"]),
+    tags: zod.array(zod.string()),
+    estimatedCost: zod.string().nullable(),
+  }),
+  notes: zod.string().nullable(),
+  createdAt: zod.string(),
+});
+export const GetSavedRecipesResponse = zod.array(GetSavedRecipesResponseItem);
+
+/**
+ * @summary Delete a saved recipe
+ */
+export const DeleteSavedRecipeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * Returns aggregate stats for the app (total generations, popular modes, top ingredients)
+ * @summary Get usage stats
+ */
+export const GetRecipeStatsResponse = zod.object({
+  totalGenerations: zod.number(),
+  totalSaved: zod.number(),
+  popularMode: zod.string(),
+  topIngredients: zod.array(zod.string()),
+  recentActivity: zod.array(
+    zod.object({
+      id: zod.number(),
+      ingredients: zod.array(zod.string()),
+      mode: zod.enum(["normal", "budget", "healthy", "nepali"]),
+      recipeCount: zod.number(),
+      createdAt: zod.string(),
+    }),
+  ),
+});
